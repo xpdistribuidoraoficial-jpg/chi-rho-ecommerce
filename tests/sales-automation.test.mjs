@@ -84,6 +84,21 @@ test('feed omits drafts, missing operational prices and bundles with incomplete 
   assert.doesNotMatch(renderProductFeed([{ ...product, ean: '7897732350053' }], inventory), /<g:gtin>/);
 });
 
+test('book descriptions include the edition page count and genre, without inventing unknown counts', () => {
+  const bible = { ...product, casa: false, categoriaSlug: 'biblias-femininas', paginas: '1.920' };
+  const bibleXml = renderProductFeed([bible], inventory);
+  assert.match(bibleXml, /Gênero: Bíblia Sagrada, religião cristã\./);
+  assert.match(bibleXml, /Número de páginas: 1\.920\./);
+  assert.match(bibleXml, /<g:price>16\.99 BRL<\/g:price>/);
+  for (const paginas of [undefined, '', 'Em confirmação', '1.920 / 2.000', '0', '-1']) {
+    assert.doesNotMatch(renderProductFeed([{ ...bible, paginas }], inventory), /Número de páginas:/);
+  }
+  assert.match(renderProductFeed([{ ...product, categoriaSlug: 'livros-cristaos', paginas: '248' }], inventory),
+    /Gênero: literatura cristã\. Número de páginas: 248\./);
+  assert.doesNotMatch(renderProductFeed([{ ...product, categoriaSlug: 'utilidades-domesticas', paginas: '248' }], inventory),
+    /Gênero:|Número de páginas:/);
+});
+
 test('feed provides confirmed handling time and valid package data without inventing a freight price', () => {
   const parcel = { ...inventory[0], weight: 0.15, length: 12, width: 10, height: 6 };
   const xml = renderProductFeed([product], [parcel]);
