@@ -33,3 +33,4 @@
   .nav .is-current>.nav-category,.nav>a.is-current{box-shadow:inset 3px 0 0 var(--teal);background:var(--mint)}
 }
 @media(prefers-reduced-motion:reduce){.nav-chevron{transition:none}}
+a[hidden][href*="categoria=biblias-infantis"],.catalog-filter[hidden]{display:none!important}

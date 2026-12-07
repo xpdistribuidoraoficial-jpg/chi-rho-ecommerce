@@ -14,6 +14,14 @@ const featuredStudyBibleSlugs = [
   'biblia-estudo-cronologica',
   'biblia-estudo-defesa-da-fe'
 ];
+const homeOfferSlugs = [
+  'casa-carregador-kapbom-ka-5005',
+  'biblia-estudo-cronologica',
+  'biblia-arc-jumbo-harpa-jardim-vermelho',
+  'biblia-arc-hipergigante-harpa-cruz-preta',
+  'colarinho-clerical-palheta-24x3-pacote-10',
+  'colarinho-clerical-palheta-28x3-pacote-10'
+];
 const inventoryMap = () => Object.fromEntries(catalogProducts.filter(product => !product.kitComponents)
   .map(product => [product.slug, { price:product.preco, stock:Number.isInteger(product.estoque) ? product.estoque : 0,
     name:product.nome, sku:product.sku, category:product.categoria }]));
@@ -94,12 +102,19 @@ function refreshViews() {
   const chargerOfferSlug = 'casa-carregador-kapbom-ka-5005';
   const offerPriority = product => product.slug === chargerOfferSlug ? 0
     : product.kitPricingMode === 'sum_current_prices' ? 1 : product.ofertaHome ? 2 : 3;
-  renderProducts('#cpad-offer-products', catalogProducts.filter(product =>
+  const offers = catalogProducts.filter(product =>
     product.slug === chargerOfferSlug ||
     product.ofertaHome ||
     (product.kitComponents && product.kitActive) ||
     product.destaqueOfertaCpad
-  ).sort((first, second) => offerPriority(first) - offerPriority(second)));
+  ).sort((first, second) => offerPriority(first) - offerPriority(second));
+  const selectedOffers = document.body.dataset.cpadPage === 'true' ? offers
+    : homeOfferSlugs.map(slug => offers.find(product => product.slug === slug))
+      .filter(product => product && isProductVisible(product));
+  const visibleOffers = document.body.dataset.cpadPage === 'true' ? selectedOffers
+    : [...selectedOffers, ...offers.filter(product => !homeOfferSlugs.includes(product.slug)
+      && isProductVisible(product))].slice(0, 6);
+  renderProducts('#cpad-offer-products', visibleOffers);
   if (productDialogElement?.open) {
     const slug = productDialogElement.dataset.productSlug;
     const selected = Number(productDialogQuantity?.textContent) || 1;

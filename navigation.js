@@ -59,6 +59,17 @@
   }
   window.addEventListener('hashchange', updateCurrent);
   window.addEventListener('popstate', updateCurrent);
+  const syncAvailableCategories = () => {
+    if (typeof catalogInventoryState === 'undefined' || catalogInventoryState !== 'ready'
+      || typeof catalogProducts === 'undefined' || typeof isProductVisible !== 'function') return;
+    const available = catalogProducts.some(product => isProductVisible(product)
+      && (product.categoriaSlug === 'biblias-infantis'
+        || product.categoriasComplementares?.includes('biblias-infantis')));
+    document.querySelectorAll('a[href*="categoria=biblias-infantis"], [data-filter="biblias-infantis"]')
+      .forEach(item => { item.hidden = !available; });
+  };
+  window.addEventListener('chi-rho-inventory-updated', syncAvailableCategories);
+  syncAvailableCategories();
   window.matchMedia('(max-width:860px)').addEventListener('change', () => setMobile(false));
   updateCurrent();
 })();

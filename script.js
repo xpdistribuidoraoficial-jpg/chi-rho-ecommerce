@@ -4195,6 +4195,13 @@ testCartDialog.querySelector("#test-cart-postcode")?.addEventListener("keydown",
 renderTestCart({ pruneUnavailable: false });
 refreshAvailableInventory();
 
+// Return from checkout directly to the cart, including after a full navigation.
+const openCartFromHash = () => {
+  if (window.location.hash === "#carrinho") openTestCart();
+};
+window.addEventListener("hashchange", openCartFromHash);
+openCartFromHash();
+
 const requestedProductSlug = new URLSearchParams(window.location.search).get("produto");
 const legacyProductSlug = window.location.hash.length > 1 ? window.location.hash.slice(1) : "";
 const initialProductSlug = requestedProductSlug || legacyProductSlug;
