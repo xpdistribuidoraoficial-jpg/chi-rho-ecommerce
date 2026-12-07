@@ -38,7 +38,8 @@
 .home-trust-note{color:#385362;font-size:14px;line-height:1.6;margin:20px 0 0}
 .home-trust-note a{color:#087a72;text-decoration:underline}
 @media(min-width:701px){
-  .home-carousel{max-width:960px;margin-top:16px}
+  .home-carousel{max-width:840px;margin-top:16px}
+  .home-carousel .hero{min-height:0}
   .home-carousel .hero-grid{min-height:330px}
   .home-carousel .hero h1{font-size:clamp(32px,3vw,40px)}
   .home-carousel .hero-copy{padding:20px 0}
