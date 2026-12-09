@@ -3199,7 +3199,7 @@ const setCatalogFilter = (filter = "todas", query = "") => {
       ? catalogInventoryState === "error"
         ? '<div class="catalog-empty"><strong>Não foi possível carregar os produtos.</strong><span>Verifique sua conexão e tente novamente.</span><button type="button" class="btn btn-outline" data-catalog-retry>Tentar novamente</button></div>'
         : '<div class="catalog-empty"><strong>Carregando produtos…</strong><span>Estamos consultando os preços e o estoque disponível.</span></div>'
-      : '<div class="catalog-empty"><strong>Nenhum item publicado nesta categoria.</strong><span>O catálogo está em expansão. Consulte novamente em breve.</span></div>';
+      : '<div class="catalog-empty"><strong>Nenhum produto encontrado.</strong><span>Tente outro termo, ajuste os filtros ou escolha outra categoria.</span></div>';
 
   if (catalogTitle) {
     const filterTitles = {

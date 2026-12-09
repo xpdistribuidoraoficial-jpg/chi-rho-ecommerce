@@ -29,7 +29,7 @@ test('categoria masculina aguarda estoque e permite recuperar uma falha de consu
   const shop = storefront({ confirmed:false, state:'loading' });
   shop.setCatalogFilter('biblias-masculinas');
   assert.match(shop.grid.innerHTML, /Carregando produtos/);
-  assert.doesNotMatch(shop.grid.innerHTML, /Nenhum item/);
+  assert.doesNotMatch(shop.grid.innerHTML, /Nenhum produto encontrado/);
   assert.equal(shop.count.textContent, 'Consultando estoque…');
   shop.setInventoryState('error');
   shop.setCatalogFilter('biblias-masculinas');
@@ -49,7 +49,7 @@ test('categoria masculina aguarda estoque e permite recuperar uma falha de consu
 test('estoque confirmado vazio continua exibindo o resultado vazio real', () => {
   const shop = storefront({ confirmed:false, state:'ready' });
   shop.setCatalogFilter('biblias-masculinas');
-  assert.match(shop.grid.innerHTML, /Nenhum item/);
+  assert.match(shop.grid.innerHTML, /Nenhum produto encontrado/);
   assert.equal(shop.count.textContent, '0 produtos selecionados');
 });
 
@@ -65,12 +65,12 @@ test('cronologica com e sem acento encontra as duas capas do catálogo real', ()
 test('normalização preserva categoria, estoque confirmado e consulta sem resultado', () => {
   const shop = storefront();
   shop.setCatalogFilter('livros-cristaos', 'cronologica');
-  assert.match(shop.grid.innerHTML, /Nenhum item/);
+  assert.match(shop.grid.innerHTML, /Nenhum produto encontrado/);
   shop.catalogProducts.find(product => product.slug === 'biblia-estudo-cronologica-tricolor').estoque = 0;
   shop.setCatalogFilter('todas', 'cronologica');
   assert.equal(shop.grid.innerHTML, 'biblia-estudo-cronologica');
   shop.setCatalogFilter('todas', 'produto-inexistente-xyz');
-  assert.match(shop.grid.innerHTML, /Nenhum item/);
+  assert.match(shop.grid.innerHTML, /Nenhum produto encontrado/);
 });
 
 test('comentario também encontra o Beacon sem exigir acento', () => {
@@ -90,7 +90,7 @@ test('cliente pode buscar por cor, código e palavras em outra ordem', () => {
     assert.equal(shop.grid.innerHTML, 'biblia-estudo-cronologica-tricolor', term);
   }
   shop.setCatalogFilter('todas', '7898203062376');
-  assert.match(shop.grid.innerHTML, /Nenhum item/);
+  assert.match(shop.grid.innerHTML, /Nenhum produto encontrado/);
 });
 
 test('Todas as Bíblias reúne subcategorias sem incluir os livros', () => {

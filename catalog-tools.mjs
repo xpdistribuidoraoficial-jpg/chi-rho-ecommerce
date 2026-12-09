@@ -39,7 +39,11 @@ if (typeof document !== 'undefined' && document.querySelector('#catalog-products
   };
   form.addEventListener('input', refresh);
   form.addEventListener('submit', event => { event.preventDefault(); refresh(); });
-  form.addEventListener('reset', () => queueMicrotask(refresh));
+  form.addEventListener('reset', event => {
+    event.preventDefault();
+    for (const name of ['order', 'publisher', 'minimum', 'maximum']) form.elements[name].value = '';
+    refresh();
+  });
   window.addEventListener('chi-rho-inventory-updated', () => { populate(); refresh(); });
   populate();
   refresh();
