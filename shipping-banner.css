@@ -72,3 +72,19 @@
  .home-carousel-controls{min-height:52px}.shipping-promo-caption{display:none}
 }
 @media(max-width:700px){.shipping-promo-caption{display:none}.home-carousel-controls{min-height:52px}}
+
+/* Quiet controls keep the banner and product offers in focus. */
+.home-carousel-controls{min-height:42px;gap:8px;padding:3px 0}
+.home-carousel-arrow{width:32px;height:32px;font-size:22px}
+.home-carousel-dots{gap:0}
+.home-carousel-dot{width:28px;height:32px}
+.home-carousel-dot::after{width:7px;height:7px;left:10px;top:12px}
+.home-carousel-dot[aria-pressed="true"]::after{box-shadow:0 0 0 2px #d8eeea}
+.home-carousel-pause{min-height:32px;padding:0 10px;font-size:11px;border-radius:6px}
+@media(max-width:700px){
+ .home-carousel-controls{min-height:48px;gap:4px;flex-wrap:nowrap}
+ .home-carousel-arrow{width:40px;height:40px;font-size:23px}
+ .home-carousel-dot{width:32px;height:40px}
+ .home-carousel-dot::after{left:12px;top:16px}
+ .home-carousel-pause{min-height:40px;font-size:12px;padding:0 10px}
+}

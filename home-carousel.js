@@ -32,7 +32,10 @@
   }
 
   function updatePause() {
-    pauseButton.textContent = paused ? 'Retomar alternância' : 'Pausar alternância';
+    pauseButton.textContent = paused ? 'Retomar' : 'Pausar';
+    pauseButton.setAttribute('aria-label', paused ? 'Retomar alternância' : 'Pausar alternância');
+    pauseButton.title = paused ? 'Retomar alternância' : 'Pausar alternância';
+    pauseButton.setAttribute('aria-pressed', String(paused));
     stage.setAttribute('aria-live', paused ? 'polite' : 'off');
     schedule();
   }

@@ -3065,7 +3065,6 @@ const createProductCard = (product) => `
         ? `<div class="cpad-kit-composition">${product.imagens.slice(0,2).map((image,index) => `${index ? '<b aria-hidden="true">+</b>' : ''}<img src="${image}" alt="${catalogProducts.find(p => p.imagem === image)?.nome || product.nome}" loading="lazy">`).join('')}</div>`
         : `<img src="${product.imagem}" alt="${product.nome}" loading="lazy" />`}
       ${product.kitComponents ? `<strong class="catalog-product-badge">${product.kitPricingMode === 'sum_current_prices' ? (product.casa ? 'Kit Casa' : 'Kit CPAD') : '30% OFF'}</strong>` : product.maisVendidoLivro ? '<strong class="catalog-product-badge">Seleção da loja</strong>' : ""}
-      <span>${product.perfil}</span>
     </div>
     <div class="catalog-product-content">
       <small>${product.categoria}</small>
