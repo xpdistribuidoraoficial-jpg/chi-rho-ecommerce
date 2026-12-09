@@ -6,11 +6,13 @@ const catalogProducts = [
     "nome": "Colarinho Clerical Palheta 24 × 3 cm — Pacote com 10",
     "categoria": "Acessórios Ministeriais",
     "categoriaSlug": "acessorios-ministeriais",
-    "imagem": "assets/products/colarinho-clerical-palheta-pastores-pacote-7.webp",
+    "imagem": "assets/products/colarinho-palhetas-pacote-10-principal-v2.webp",
     "imagens": [
-      "assets/products/colarinho-clerical-palheta-pastores-pacote-7.webp"
+      "assets/products/colarinho-palhetas-pacote-10-principal-v2.webp",
+      "assets/products/colarinho-palhetas-ambientada-v2.webp",
+      "assets/products/colarinho-palhetas-em-uso-v2.webp"
     ],
-    "descricao": "Pacote com 10 palhetas para colarinho clerical, cada uma com 24 × 3 cm. Uma opção de reposição para pastores, ministros, igrejas e lojistas. Foto ilustrativa de uso; a camisa não acompanha o pacote.",
+    "descricao": "Pacote com 10 palhetas para colarinho clerical, cada uma com 24 × 3 cm. Uma opção de reposição para pastores, ministros, igrejas e lojistas. Imagens ilustrativas de apresentação e uso. O pacote contém apenas as palhetas; camisa e demais objetos não acompanham o produto.",
     "preco": 22.0,
     "precoOriginal": 33.0,
     "estoque": null,
@@ -41,11 +43,13 @@ const catalogProducts = [
     "nome": "Colarinho Clerical Palheta 28 × 3 cm — Pacote com 10",
     "categoria": "Acessórios Ministeriais",
     "categoriaSlug": "acessorios-ministeriais",
-    "imagem": "assets/products/colarinho-clerical-palheta-pastores-pacote-7.webp",
+    "imagem": "assets/products/colarinho-palhetas-pacote-10-principal-v2.webp",
     "imagens": [
-      "assets/products/colarinho-clerical-palheta-pastores-pacote-7.webp"
+      "assets/products/colarinho-palhetas-pacote-10-principal-v2.webp",
+      "assets/products/colarinho-palhetas-ambientada-v2.webp",
+      "assets/products/colarinho-palhetas-em-uso-v2.webp"
     ],
-    "descricao": "Pacote com 10 palhetas para colarinho clerical, cada uma com 28 × 3 cm. Uma opção de reposição para pastores, ministros, igrejas e lojistas. Foto ilustrativa de uso; a camisa não acompanha o pacote.",
+    "descricao": "Pacote com 10 palhetas para colarinho clerical, cada uma com 28 × 3 cm. Uma opção de reposição para pastores, ministros, igrejas e lojistas. Imagens ilustrativas de apresentação e uso. O pacote contém apenas as palhetas; camisa e demais objetos não acompanham o produto.",
     "preco": 26.0,
     "precoOriginal": 36.0,
     "estoque": null,
