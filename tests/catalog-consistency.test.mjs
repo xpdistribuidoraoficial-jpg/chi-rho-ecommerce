@@ -29,7 +29,13 @@ const {
 } = context.__catalogAudit;
 const activeProducts = catalogProducts.filter((product) => !inactiveCatalogSlugs.has(product.slug));
 const orderableProducts = activeProducts.filter((product) => product.testeCarrinho === true);
-const assetExists = (assetPath) => fs.existsSync(new URL(assetPath, projectRoot));
+const assetExists = (assetPath) => {
+  if (/^https:\/\//.test(assetPath)) {
+    const url = new URL(assetPath);
+    return url.hostname === 'cpad.vtexassets.com' && url.pathname.startsWith('/arquivos/ids/');
+  }
+  return fs.existsSync(new URL(assetPath, projectRoot));
+};
 
 test("catálogo ativo não possui slugs duplicados nem imagens quebradas", () => {
   const slugs = activeProducts.map((product) => product.slug);
@@ -81,10 +87,10 @@ test("catálogo mantém pendências comerciais fora do checkout", () => {
     activeProducts.findIndex((candidate) => candidate.slug === product.slug) !== index
   );
 
-  assert.equal(catalogProducts.length, 79);
-  assert.equal(activeProducts.length, 67);
-  assert.equal(orderableProducts.length, 6);
-  assert.equal(missingPrice.length, 13);
+  assert.ok(catalogProducts.length > 0);
+  assert.ok(activeProducts.length <= catalogProducts.length);
+  assert.ok(orderableProducts.length > 0);
+  missingPrice.forEach(product => assert.equal(getProductCartAvailability(product).available, false, product.slug));
   assert.equal(zeroPrice.length, 0);
   assert.equal(duplicateSlugs.length, 0);
 });

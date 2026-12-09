@@ -3036,7 +3036,7 @@ const getProductCardCartMarkup = (product) => {
         <button type="button" data-card-quantity-action="increase" aria-label="Aumentar quantidade"${increaseDisabled}>+</button>
       </div>
       <button class="catalog-card-add" type="button" data-card-add-cart aria-label="${status}" title="${status}"${disabled}>
-        ${cardCartIcon}
+        ${cardCartIcon}<span class="catalog-card-add-label">Adicionar</span>
       </button>
       <span class="catalog-card-feedback" data-card-cart-feedback aria-live="polite"></span>
     </div>
@@ -3060,7 +3060,7 @@ const createProductCard = (product) => `
       ${product.kitComponents && product.imagens?.length > 1
         ? `<div class="cpad-kit-composition">${product.imagens.slice(0,2).map((image,index) => `${index ? '<b aria-hidden="true">+</b>' : ''}<img src="${image}" alt="${catalogProducts.find(p => p.imagem === image)?.nome || product.nome}" loading="lazy">`).join('')}</div>`
         : `<img src="${product.imagem}" alt="${product.nome}" loading="lazy" />`}
-      ${product.kitComponents ? `<strong class="catalog-product-badge">${product.kitPricingMode === 'sum_current_prices' ? (product.casa ? 'Kit Casa' : 'Kit CPAD') : '30% OFF'}</strong>` : product.maisVendidoLivro ? '<strong class="catalog-product-badge">Mais vendido</strong>' : ""}
+      ${product.kitComponents ? `<strong class="catalog-product-badge">${product.kitPricingMode === 'sum_current_prices' ? (product.casa ? 'Kit Casa' : 'Kit CPAD') : '30% OFF'}</strong>` : product.maisVendidoLivro ? '<strong class="catalog-product-badge">Seleção da loja</strong>' : ""}
       <span>${product.perfil}</span>
     </div>
     <div class="catalog-product-content">
@@ -3182,11 +3182,13 @@ const setCatalogFilter = (filter = "todas", query = "") => {
       || (filter === "casa" && product.casa)
       || (filter === "fe" && productCategorySlugs.some((slug) => faithCategorySlugs.has(slug)));
     return matchesCatalog && matchesCatalogSearch(product, query)
+      && window.ChiRhoCatalogTools?.matches(product) !== false
       && (!filter.startsWith("cpad") || window.ChiRhoCpad?.matchesFilters(product) !== false);
   }).sort((first, second) => filter.startsWith("cpad")
     ? Number(getProductCartAvailability(second).available) - Number(getProductCartAvailability(first).available)
       || (first.ordemLivro ?? 999) - (second.ordemLivro ?? 999)
-    : (first.ordemLivro ?? 999) - (second.ordemLivro ?? 999));
+    : (first.ordemLivro ?? 999) - (second.ordemLivro ?? 999))
+    .sort((first, second) => window.ChiRhoCatalogTools?.compare(first, second) || 0);
 
   const inventoryPending = filteredProducts.length === 0 && catalogInventoryState !== "ready"
     && !catalogProducts.some(product => product.inventoryConfirmed === true);
@@ -3283,6 +3285,26 @@ const productDialogPostcode = productDialogElement?.querySelector("#product-dial
 const productDialogShippingButton = productDialogElement?.querySelector(".product-dialog-shipping-field button");
 const productDialogShippingResults = document.createElement("div");
 const productDialogShippingStatus = document.createElement("p");
+const productDialogCartFeedback = document.createElement("p");
+productDialogCartFeedback.className = "product-dialog-cart-feedback";
+productDialogCartFeedback.setAttribute("role", "status");
+productDialogElement?.querySelector(".product-dialog-actions")?.after(productDialogCartFeedback);
+
+// Keep buying controls before the optional technical sheet on every catalogue.
+const productTechnicalSheet = productDialogBookContent?.querySelector(".product-dialog-details");
+if (productTechnicalSheet) {
+  const disclosure = document.createElement("details");
+  disclosure.className = "product-technical-sheet";
+  const summary = document.createElement("summary");
+  summary.textContent = "Ficha técnica e detalhes do produto";
+  disclosure.append(summary, productTechnicalSheet);
+  productDialogBookContent.appendChild(disclosure);
+}
+const productMobileBuybar = document.createElement("div");
+productMobileBuybar.className = "product-mobile-buybar";
+productMobileBuybar.innerHTML = '<div aria-label="Preço do produto"><strong data-mobile-product-price></strong></div><button type="button" class="btn btn-primary" aria-label="Comprar agora pelo atalho">Comprar agora</button>';
+productMobileBuybar.querySelector("button").addEventListener("click", () => productDialogElement?.querySelector("#product-dialog-buy-now")?.click());
+productDialogElement?.appendChild(productMobileBuybar);
 
 productDialogShippingResults.className = "shipping-options product-dialog-shipping-results";
 productDialogShippingStatus.className = "shipping-status";
@@ -3541,7 +3563,7 @@ const closeProductDialog = () => {
   if (new URLSearchParams(window.location.search).has("produto")) setBookDialogUrl(null);
 };
 
-const openProductDialog = (slug, { syncUrl = true } = {}) => {
+const openProductDialog = (slug, { syncUrl = true, preserveInteraction = false } = {}) => {
   const product = catalogProducts.find((item) => item.slug === slug && isProductActive(item));
   if (!product || !isProductVisible(product) || !productDialogElement) {
     if (productDialogElement?.open) closeProductDialog();
@@ -3554,6 +3576,7 @@ const openProductDialog = (slug, { syncUrl = true } = {}) => {
   const usesFullDialog = isChristianBook || isBible || product.categoriaSlug === "acessorios-ministeriais" || product.brinquedo || product.casa || Boolean(product.kitComponents);
   productDialogElement.dataset.category = product.categoriaSlug;
   productDialogElement.dataset.productSlug = product.slug;
+  if (!preserveInteraction) productDialogCartFeedback.replaceChildren();
   setProductDialogGallery(product);
   setProductDialogVideos(product);
   productDialogElement.querySelector("#product-dialog-category").textContent =
@@ -3577,12 +3600,14 @@ const openProductDialog = (slug, { syncUrl = true } = {}) => {
   if (badge) {
     const isBestSeller = product.maisVendidoLivro || product.maisVendido;
     badge.hidden = !isBestSeller;
-    badge.textContent = isBestSeller ? "Mais vendido" : "";
+    badge.textContent = isBestSeller ? "Seleção da loja" : "";
   }
 
   const hasPrice = typeof product.preco === "number";
   const hasStock = typeof product.estoque === "number";
   const canUseTestCart = getProductCartAvailability(product).available;
+  productMobileBuybar.querySelector("[data-mobile-product-price]").innerHTML = getProductPriceMarkup(product);
+  productMobileBuybar.querySelector("button").disabled = !canUseTestCart;
   const availability = hasPrice && hasStock
     ? product.estoque > 0
       ? `${product.estoque} ${product.estoque === 1 ? "unidade disponível" : "unidades disponíveis"} em estoque.`
@@ -3611,7 +3636,7 @@ const openProductDialog = (slug, { syncUrl = true } = {}) => {
   if (buyNowButton) buyNowButton.disabled = !canUseTestCart;
   if (productDialogPostcode) {
     productDialogPostcode.disabled = !canUseTestCart;
-    productDialogPostcode.value = "";
+    productDialogPostcode.value = formatPostcode(preferredPostcode());
   }
   if (productDialogShippingButton) productDialogShippingButton.disabled = !canUseTestCart;
   productDialogShippingStatus.textContent = canUseTestCart ? "Informe o CEP para consultar a Frenet." : "";
@@ -3624,7 +3649,7 @@ const openProductDialog = (slug, { syncUrl = true } = {}) => {
   }
 
   if (usesFullDialog && syncUrl) setBookDialogUrl(product.slug);
-  document.dispatchEvent(new CustomEvent('chi-rho-commerce', { detail: { name: 'view_item', items: [{ product, quantity: 1 }] } }));
+  if (!preserveInteraction) document.dispatchEvent(new CustomEvent('chi-rho-commerce', { detail: { name: 'view_item', items: [{ product, quantity: 1 }] } }));
 };
 
 document.addEventListener("click", (event) => {
@@ -3685,6 +3710,15 @@ productDialogElement?.addEventListener("close", () => {
 
 const TEST_CART_STORAGE_KEY = "chi-rho-test-cart-v1";
 const TEST_CART_SHIPPING_STORAGE_KEY = "chi-rho-test-shipping-v1";
+const PREFERRED_POSTCODE_STORAGE_KEY = "chi-rho-postcode-v1";
+const rememberPostcode = (value) => {
+  const postcode = onlyDigits(value);
+  if (postcode.length !== 8) return;
+  try { sessionStorage.setItem(PREFERRED_POSTCODE_STORAGE_KEY, postcode); } catch {}
+};
+const preferredPostcode = () => {
+  try { return onlyDigits(sessionStorage.getItem(PREFERRED_POSTCODE_STORAGE_KEY) || ""); } catch { return ""; }
+};
 const INVENTORY_ENDPOINT = "https://sailabcmcqdzrqhqztqs.supabase.co/functions/v1/inventory-status";
 const INVENTORY_PUBLIC_KEY = "sb_publishable_ipNBmuf0pUOZRzzlpU8kWw_Md1Y5FuE";
 
@@ -3708,6 +3742,8 @@ const loadTestCart = () => {
 
 let testCart = loadTestCart();
 let inventoryHydrated = false;
+const cartDeliverySignature = () => JSON.stringify(testCart.map(item => [item.slug, item.quantity])
+  .sort((first, second) => first[0].localeCompare(second[0])));
 
 const loadTestCartShipping = () => {
   try {
@@ -3718,6 +3754,8 @@ const loadTestCartShipping = () => {
       && typeof service?.carrier === "string"
       && typeof service?.description === "string"
       && Number.isFinite(service?.price)
+      && (!storedShipping.cartSignature || storedShipping.cartSignature === cartDeliverySignature())
+      && (!storedShipping.savedAt || Date.now() - storedShipping.savedAt < 15 * 60 * 1000)
     ) {
       return { cep: onlyDigits(storedShipping.cep), service };
     }
@@ -3770,13 +3808,16 @@ let selectedCartShipping = storedCartShipping?.service || null;
 let selectedCartPostcode = storedCartShipping?.cep || "";
 let testCartSubtotal = 0;
 let testCartDiscount = 0;
+let cartShippingRequest = 0;
 
 const saveCartShipping = () => {
   if (!selectedCartShipping || !selectedCartPostcode) return;
   try {
     sessionStorage.setItem(TEST_CART_SHIPPING_STORAGE_KEY, JSON.stringify({
       cep: selectedCartPostcode,
-      service: selectedCartShipping
+      service: selectedCartShipping,
+      cartSignature: cartDeliverySignature(),
+      savedAt: Date.now()
     }));
   } catch {
     // O checkout permanece disponível durante a navegação atual.
@@ -3784,6 +3825,8 @@ const saveCartShipping = () => {
 };
 
 const clearCartShipping = () => {
+  cartShippingRequest++;
+  if (selectedCartShipping?.carrierCode !== "PICKUP_VENDOR") rememberPostcode(selectedCartPostcode);
   selectedCartShipping = null;
   selectedCartPostcode = "";
   try {
@@ -3803,7 +3846,7 @@ const renderCartTotals = () => {
   const discountRow = testCartDialog.querySelector("[data-cart-discount-row]");
   if (discountRow) { discountRow.hidden = testCartDiscount <= 0; discountRow.querySelector("strong").textContent = `− ${formatCurrency(testCartDiscount)}`; }
   const checkoutButton = testCartDialog.querySelector("[data-cart-checkout]");
-  if (checkoutButton) checkoutButton.disabled = testCartSubtotal <= 0 || !selectedCartShipping;
+  if (checkoutButton) checkoutButton.disabled = !inventoryHydrated || testCartSubtotal <= 0 || !selectedCartShipping;
 };
 
 const selectCartShipping = (service, selectedOption, postcode = "") => {
@@ -3812,6 +3855,7 @@ const selectCartShipping = (service, selectedOption, postcode = "") => {
   selectedCartPostcode = service?.carrierCode === "PICKUP_VENDOR"
     ? PICKUP_VENDOR_POSTCODE
     : onlyDigits(postcode);
+  if (service?.carrierCode !== "PICKUP_VENDOR") rememberPostcode(selectedCartPostcode);
   saveCartShipping();
   options.querySelectorAll(".shipping-option").forEach((option) => {
     option.classList.toggle("is-selected", option === selectedOption);
@@ -3835,8 +3879,8 @@ const renderPickupBeforePostcode = (message = "Escolha retirada grátis ou infor
     options.querySelector(".shipping-option")?.classList.add("is-selected");
     const radio = options.querySelector('input[type="radio"]');
     if (radio) radio.checked = true;
-  } else if (selectedCartShipping && selectedCartPostcode) {
-    postcodeInput.value = formatPostcode(selectedCartPostcode);
+  } else if (!postcodeInput.value) {
+    postcodeInput.value = formatPostcode(selectedCartPostcode || preferredPostcode());
   }
 };
 
@@ -3859,22 +3903,29 @@ const calculateCartShipping = async () => {
   }
 
   clearCartShipping();
+  const requestId = ++cartShippingRequest;
+  const postcode = onlyDigits(postcodeInput.value);
+  const signature = cartDeliverySignature();
+  rememberPostcode(postcode);
   renderCartTotals();
   calculateButton.disabled = true;
   status.textContent = "Consultando preços e prazos na Frenet…";
   options.replaceChildren();
 
   try {
-    const quote = await requestShippingQuote(postcodeInput.value, itens);
+    const quote = await requestShippingQuote(postcode, itens);
+    if (requestId !== cartShippingRequest || signature !== cartDeliverySignature()
+      || postcode !== onlyDigits(postcodeInput.value)) return;
     status.textContent = "Escolha uma modalidade de entrega:";
     renderShippingServices(options, withPickupOption(quote.services), {
       selectable: true,
-      onSelect: (service, selectedOption) => selectCartShipping(service, selectedOption, postcodeInput.value)
+      onSelect: (service, selectedOption) => selectCartShipping(service, selectedOption, postcode)
     });
   } catch (error) {
+    if (requestId !== cartShippingRequest) return;
     renderPickupBeforePostcode(`${error.message} Você ainda pode selecionar Retirar com o vendedor.`);
   } finally {
-    calculateButton.disabled = false;
+    if (requestId === cartShippingRequest) calculateButton.disabled = false;
   }
 };
 
@@ -3998,7 +4049,8 @@ const renderTestCart = ({ pruneUnavailable = inventoryHydrated } = {}) => {
   postcodeInput.disabled = !inventoryHydrated || validItems.length === 0;
   calculateButton.disabled = !inventoryHydrated || validItems.length === 0;
   if (!inventoryHydrated && testCart.length) {
-    clearCartShipping();
+    // Hydration is not a cart change: keep the stored delivery when returning
+    // from checkout. Checkout remains disabled until live stock is confirmed.
     testCartDialog.querySelector(".test-cart-shipping-options").replaceChildren();
     shippingStatus.textContent = "Confirmando os itens do carrinho…";
   } else if (validItems.length === 0) {
@@ -4010,6 +4062,12 @@ const renderTestCart = ({ pruneUnavailable = inventoryHydrated } = {}) => {
   } else if (selectedCartShipping && selectedCartPostcode) {
     postcodeInput.value = formatPostcode(selectedCartPostcode);
     shippingStatus.textContent = `Entrega selecionada: ${selectedCartShipping.carrier} • ${selectedCartShipping.description}.`;
+    renderShippingServices(testCartDialog.querySelector(".test-cart-shipping-options"), withPickupOption([selectedCartShipping]), {
+      selectable: true,
+      onSelect: (service, selectedOption) => selectCartShipping(service, selectedOption, postcodeInput.value)
+    });
+    const selected = testCartDialog.querySelector('.shipping-option input[type="radio"]');
+    if (selected) { selected.checked = true; selected.closest(".shipping-option")?.classList.add("is-selected"); }
   } else {
     renderPickupBeforePostcode();
   }
@@ -4121,7 +4179,7 @@ document.addEventListener("click", (event) => {
       window.setTimeout(() => {
         if (!cardAddButton.isConnected) return;
         cardAddButton.classList.remove("is-added");
-        cardAddButton.innerHTML = cardCartIcon;
+        cardAddButton.innerHTML = cardCartIcon + '<span class="catalog-card-add-label">Adicionar</span>';
         cardAddButton.removeAttribute("data-processing");
         cardAddButton.disabled = !getProductCartAvailability(product).available;
         cardAddButton.setAttribute("aria-label", `Adicionar ${product.nome} ao carrinho`);
@@ -4142,9 +4200,24 @@ document.addEventListener("click", (event) => {
     const slug = productDialogElement?.dataset.productSlug;
     const quantity = Number(productDialogQuantity?.textContent) || 1;
     const existingQuantity = testCart.find((item) => item.slug === slug)?.quantity || 0;
+    const postcode = onlyDigits(productDialogPostcode?.value || preferredPostcode());
+    rememberPostcode(postcode);
     if (slug) updateTestCartQuantity(slug, existingQuantity + quantity);
-    closeProductDialog();
-    openTestCart();
+    if (addCartButton.id === "product-dialog-buy-now") {
+      closeProductDialog();
+      openTestCart();
+      if (postcode.length === 8) {
+        testCartDialog.querySelector("#test-cart-postcode").value = formatPostcode(postcode);
+        calculateCartShipping();
+      }
+    } else {
+      productDialogCartFeedback.replaceChildren(document.createTextNode("Produto adicionado ao carrinho. "));
+      const viewCart = document.createElement("button");
+      viewCart.type = "button";
+      viewCart.textContent = "Ver carrinho";
+      viewCart.addEventListener("click", () => { closeProductDialog(); openTestCart(); if (preferredPostcode().length === 8 && !selectedCartShipping) calculateCartShipping(); });
+      productDialogCartFeedback.appendChild(viewCart);
+    }
   }
 
   const cartAction = event.target.closest("[data-cart-action]");

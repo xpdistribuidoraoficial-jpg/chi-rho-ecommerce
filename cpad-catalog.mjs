@@ -10,9 +10,9 @@ let registry = [], registryLoaded = false, checkoutReady = false;
 const isCpadPage = document.body.dataset.cpadPage === 'true';
 const featuredStudyBibleSlugs = [
   'biblia-estudo-pentecostal',
-  'biblia-estudo-cronologica-tricolor',
-  'biblia-estudo-cronologica',
-  'biblia-estudo-defesa-da-fe'
+  'biblia-estudo-defesa-da-fe',
+  'biblia-harpa-floral-aquarela-gigante',
+  'biblia-media-letra-gigante-harpa'
 ];
 const homeOfferSlugs = [
   'casa-carregador-kapbom-ka-5005',
@@ -119,7 +119,7 @@ function refreshViews() {
     const slug = productDialogElement.dataset.productSlug;
     const selected = Number(productDialogQuantity?.textContent) || 1;
     const postcode = productDialogPostcode?.value || '';
-    openProductDialog(slug,{syncUrl:false});
+    openProductDialog(slug,{syncUrl:false,preserveInteraction:true});
     if (productDialogQuantity) productDialogQuantity.textContent = String(clampProductCartQuantity(catalogProducts.find(p => p.slug === slug),selected));
     if (productDialogPostcode) productDialogPostcode.value = postcode;
   }

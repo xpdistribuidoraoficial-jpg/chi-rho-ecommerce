@@ -240,7 +240,8 @@ if (cart.length === 0 || !shipping || !cartPricing) {
   const deliveryTime = document.createElement("small");
   const isPickup = shipping.service.carrierCode === "PICKUP_VENDOR";
   deliveryLabel.textContent = isPickup ? "RETIRADA SELECIONADA" : "ENTREGA SELECIONADA";
-  deliveryService.textContent = `${shipping.service.carrier} • ${shipping.service.description}`;
+  deliveryService.textContent = isPickup ? "Retirada na Penha Circular — grátis"
+    : `${shipping.service.carrier} • ${shipping.service.freeShipping ? "Entrega econômica grátis" : shipping.service.description}`;
   deliveryTime.textContent = isPickup
     ? PICKUP_INSTRUCTIONS
     : `${formatDeliveryTime(shipping.service.deliveryTime)} para o CEP ${formatPostcode(shipping.cep)}`;
@@ -248,7 +249,7 @@ if (cart.length === 0 || !shipping || !cartPricing) {
   if (!isPickup && shipping.service.freeShipping === true) {
     deliveryLabel.textContent = "🚚 FRETE GRÁTIS BRASIL";
     const description = document.createElement("small");
-    description.textContent = "Compre acima de R$ 100,00 em produtos, após os descontos, e receba com frete grátis na entrega econômica. Informe seu CEP para consultar a disponibilidade e o prazo de entrega.";
+    description.textContent = "Entrega econômica gratuita para este pedido.";
     delivery.append(description);
   }
   const checkoutForm = document.querySelector("#checkout-form");
@@ -258,6 +259,7 @@ if (cart.length === 0 || !shipping || !cartPricing) {
 
   if (isPickupOrder) {
     if (addressCard) addressCard.hidden = true;
+    document.querySelectorAll('.checkout-card:not([hidden]) .checkout-card-heading > span').forEach((badge, index) => { badge.textContent = String(index + 1); });
     checkoutForm?.querySelectorAll('[name="street"],[name="number"],[name="district"],[name="city"],[name="state"]').forEach((field) => {
       field.required = false;
     });

@@ -65,3 +65,10 @@
   .home-carousel .hero h1{font-size:25px}
   .home-carousel-pause{font-size:11px}
 }
+
+/* Compact both slides without cropping the artwork or changing the interval. */
+@media(min-width:701px){
+ .home-carousel .hero-grid{min-height:280px}.home-carousel .hero-copy{padding:18px 0}.home-carousel .hero h1{font-size:32px}.home-carousel .hero p{font-size:14px;line-height:1.45;margin:12px 0}.home-carousel .hero-actions{margin-top:12px}
+ .home-carousel-controls{min-height:52px}.shipping-promo-caption{display:none}
+}
+@media(max-width:700px){.shipping-promo-caption{display:none}.home-carousel-controls{min-height:52px}}

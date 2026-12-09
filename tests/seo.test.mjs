@@ -74,15 +74,14 @@ test('cards apresentam links reais para as URLs canonicas dos produtos', () => {
 });
 
 
-test('sitemap cobre exatamente as páginas públicas, categorias e 57 produtos publicados', () => {
+test('sitemap cobre as páginas públicas, categorias e todos os produtos publicados', () => {
   const xml = read('sitemap.xml');
   assert.match(xml, /^<\?xml version="1.0" encoding="UTF-8"\?>/);
   assert.match(xml, /xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9"/);
   const locations = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replaceAll('&amp;', '&'));
   assert.deepEqual(locations, paths.map((path) => SITE + path));
-  assert.equal(locations.length, 80);
-  assert.equal(new Set(locations).size, 80);
-  assert.equal(locations.filter((url) => url.includes('?produto=')).length, 57);
+  assert.equal(new Set(locations).size, locations.length);
+  assert.equal(locations.filter((url) => url.includes('?produto=')).length, new Set(activeProducts.map(productPath)).size);
   assert.doesNotMatch(xml, /vercel\.app|checkout|pagamento-|admin-|basculantes|#|<lastmod>/);
 });
 
@@ -149,7 +148,14 @@ test('schemas usam somente preço, marca, imagens e identificadores reais', () =
     if (schema.offers) { assert.equal(schema.offers.price, p.preco.toFixed(2)); assert.equal(schema.offers.priceCurrency, 'BRL'); }
     assert.ok(!schema.aggregateRating && !schema.review);
     assert.ok(!schema.offers?.availability && !schema.offers?.shippingDetails);
-    schema.image.forEach((image) => assert.ok(fs.existsSync(new URL(`../${new URL(image).pathname}`, import.meta.url))));
+    schema.image.forEach((image) => {
+      const url = new URL(image);
+      if (url.origin !== SITE) {
+        assert.equal(url.protocol, 'https:');
+        assert.equal(url.hostname, 'cpad.vtexassets.com');
+        assert.ok(url.pathname.startsWith('/arquivos/ids/'));
+      } else assert.ok(fs.existsSync(new URL(`../${url.pathname}`, import.meta.url)));
+    });
   }
   assert.equal(validGtin('9786586996371'), true);
   assert.equal(validGtin('9786586996372'), false);

@@ -1,6 +1,7 @@
 import './analytics-consent.mjs';
 import './attribution.mjs';
 import './ecommerce.mjs';
+import { trackAnalyticsEvent } from './analytics-consent.mjs';
 import { COMPANY, COMPANY_ADDRESS_DISPLAY } from './company.mjs';
 import { PICKUP_INSTRUCTIONS } from '../data/pickup.mjs';
 
@@ -108,6 +109,7 @@ const bindHeaderUtilities = () => {
       input?.focus();
       return;
     }
+    trackAnalyticsEvent('search', { search_term: query });
     location.assign(`${SEARCH_URL}?categoria=todas&q=${encodeURIComponent(query)}#catalogo`);
   }, true);
 

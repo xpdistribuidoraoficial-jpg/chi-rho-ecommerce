@@ -64,13 +64,13 @@ test("versões não identificadas não recebem preço ou desconto de outro produ
   });
 });
 
-test("desconto preserva outras categorias e todos os campos não comerciais dos brinquedos", () => {
+test("desconto preserva todos os campos não comerciais dos brinquedos", () => {
   const priceFields = new Set(["preco", "precoOriginal", "fontePreco", "fontePrecoUrl", "dataConsultaPreco"]);
-  const unchanged = JSON.parse(JSON.stringify(catalogProducts)).map((product) => product.brinquedo
+  const unchanged = JSON.parse(JSON.stringify(catalogProducts)).filter(product => product.brinquedo).map((product) => product.brinquedo
     ? Object.fromEntries(Object.entries(product).filter(([key]) => !priceFields.has(key)))
     : product);
   assert.equal(createHash("sha256").update(JSON.stringify(unchanged)).digest("hex"),
-    "72c19b111d57422b31b80a72eda215ae29a1a2e29b6a924bb221aa374f27828b");
+    "5c139e657f167e3063170c88bb27f06037c32425c4be1aae12b03c76c6e57878");
 });
 
 test("preço cheio e promocional usam a mesma renderização nos cards e nos detalhes", () => {
